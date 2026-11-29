@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carnet d’espèces</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet d’espèces">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f6fd1">
+<style>
+:root{--bg:#edf4f3;--sf:#fff;--tx:#0e2a30;--mu:#587278;--ac:#1f6fd1;--on:#fff;--bd:#cfdddc;--dg:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1c21;--sf:#12292f;--tx:#e6f1f0;--mu:#8fa9ad;--ac:#5aa2ff;--on:#04152b;--bd:#23424a;--dg:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1c21;--sf:#12292f;--tx:#e6f1f0;--mu:#8fa9ad;--ac:#5aa2ff;--on:#04152b;--bd:#23424a;--dg:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:720px;margin:0 auto;padding:16px 14px 110px}
+h1{font-size:30px;font-weight:800;margin:6px 0 0;letter-spacing:-.02em}
+h2{font-size:22px;font-weight:800;margin:0}
+.mu,small{color:var(--mu)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.btn{font:600 15px Figtree,system-ui,sans-serif;border:1.5px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:12px;padding:11px 15px;cursor:pointer;display:inline-block}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.btn.dg{color:var(--dg)}
+.btn:focus-visible,.card:focus-visible,.ph:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.search{width:100%;margin:2px 0 14px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1.5px solid var(--bd);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.grid{display:grid;gap:10px}
+.grid.sp{grid-template-columns:repeat(2,1fr)}
+.grid.ps{grid-template-columns:repeat(3,1fr);gap:4px}
+@media(min-width:560px){.grid.sp{grid-template-columns:repeat(3,1fr)}.grid.ps{grid-template-columns:repeat(4,1fr)}}
+.card{position:relative;aspect-ratio:1;border:0;border-radius:22px 22px 22px 6px;overflow:hidden;padding:0;background:var(--sf);cursor:pointer;text-align:left;color:#fff}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .ph0{position:absolute;inset:0;background:linear-gradient(160deg,var(--bd),var(--sf))}
+.card span{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(5,20,25,.82));display:flex;flex-direction:column}
+.card b{font-size:16px;line-height:1.2}.card small{color:#cfe3e3}
+.inbox{width:100%;display:flex;justify-content:space-between;align-items:center;border:2px dashed var(--ac);background:transparent;color:var(--tx);border-radius:14px;padding:14px 16px;margin:0 0 14px;font:inherit;cursor:pointer}
+.inbox span{color:var(--ac);font-weight:600}
+.ph{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--sf);cursor:pointer;border-radius:6px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.on{outline:4px solid var(--ac);outline-offset:-4px}
+.ph.on::after{content:"✓";position:absolute;top:5px;right:5px;background:var(--ac);color:var(--on);width:24px;height:24px;border-radius:50%;font-weight:800;line-height:24px;text-align:center}
+.back{background:none;border:0;color:var(--ac);font:600 15px Figtree,system-ui,sans-serif;padding:6px 0;cursor:pointer}
+.empty{grid-column:1/-1;padding:24px 4px}
+#ld{position:fixed;inset:0;background:rgba(5,20,25,.78);z-index:40;display:none;align-items:center;justify-content:center;padding:24px}
+#ld.open{display:flex}
+#ld .box{background:var(--sf);color:var(--tx);border-radius:18px;padding:22px;width:100%;max-width:340px;text-align:center}
+#ld .bar2{height:8px;background:var(--bd);border-radius:4px;margin:14px 0 8px;overflow:hidden}
+#ld .bar2 i{display:block;height:100%;background:var(--ac);transition:width .2s}
+#sy{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);border-radius:12px;padding:9px 14px;font-weight:600;font-size:14px;z-index:30;display:none;text-align:center}
+#vw{position:fixed;inset:0;background:#000;z-index:25;display:none;touch-action:none;overflow:hidden}
+#vw.open{display:block}
+#vw img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:center;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+#vw .top,#vw .bot{position:absolute;left:0;right:0;z-index:2;display:flex;gap:8px;align-items:center;padding:10px 12px;color:#fff}
+#vw .top{top:0;padding-top:calc(10px + env(safe-area-inset-top,0px));background:linear-gradient(rgba(0,0,0,.65),transparent)}
+#vw .bot{bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.7))}
+#vw .top span{flex:1;text-align:right;font-weight:600}
+#vw select{flex:1;min-width:0}
+#vw small{color:#cfe3e3;font-weight:400}
+.tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1.5px solid var(--bd)}
+.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;padding:10px 4px;font:600 15px Figtree,system-ui,sans-serif;color:var(--mu);cursor:pointer}
+.tabs button.on{color:var(--tx);border-bottom-color:var(--ac)}
+.site{display:flex;flex-direction:column;align-items:flex-start;width:100%;background:var(--sf);border:1.5px solid var(--bd);color:var(--tx);border-radius:12px;padding:13px 15px;margin-bottom:8px;font:inherit;cursor:pointer;text-align:left}
+.bk{margin-top:34px;padding-top:16px;border-top:1.5px solid var(--bd)}
+h3{font-size:16px;margin:18px 0 6px}
+#sg{display:grid;gap:6px;margin-top:6px;max-height:260px;overflow:auto}
+.sg{display:flex;flex-direction:column;align-items:flex-start;width:100%;background:var(--sf);border:1.5px solid var(--bd);color:var(--tx);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;text-align:left}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1.5px solid var(--bd);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
+.bar select{flex:1;min-width:0}.bar .btn{padding:11px 11px}
+#md{position:fixed;inset:0;background:rgba(5,20,25,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#md.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet img{width:100%;max-height:48vh;object-fit:contain;background:#000;border-radius:12px;display:block}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:20px;font-weight:600;font-size:14px;display:none;z-index:30}
+</style></head>
+<body>
+<div id="app"></div><div id="ld"></div><div id="sy"></div><div id="vw"></div><div id="md"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let db,SP=[],PH=[],sel=new Set(),selMode=false,view={t:"home"},q="",armed="",pending=false,tab="sp",CL={},syncing=false,curList=[],vi=0,vu="",vs={sc:1,tx:0,ty:0};
+const urls={};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const st=(n,m)=>db.transaction(n,m||"readonly").objectStore(n);
+const put=(n,o,k)=>rq(st(n,"readwrite").put(o,k)).then(r=>{mir(n,o);return r});
+const del=(n,k)=>rq(st(n,"readwrite").delete(k)).then(r=>{mirDel(n,k);return r});
+const getAll=n=>rq(st(n).getAll());
+const getOne=(n,k)=>rq(st(n).get(k));
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("carnet-especes",2);r.onupgradeneeded=()=>{const d=r.result,h=n=>d.objectStoreNames.contains(n);if(!h("sp"))d.createObjectStore("sp",{keyPath:"id"});if(!h("ph"))d.createObjectStore("ph",{keyPath:"id"});if(!h("im"))d.createObjectStore("im");if(!h("meta"))d.createObjectStore("meta",{keyPath:"key"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",2200)}
+const url=p=>urls[p.id]||(urls[p.id]=p.th?URL.createObjectURL(p.th):(p.tid?"/_blob/"+p.tid:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'%3E%3Crect width='4' height='3' fill='%23888'/%3E%3C/svg%3E"));
+const cnt=id=>PH.filter(p=>p.sp===id).length;
+function cover(id){const p=PH.filter(p=>p.sp===id).sort((a,b)=>b.added-a.added)[0];return p?url(p):""}
+const plural=(n,w)=>n+" "+w+(n>1?"s":"");
+
+async function shrink(b,max,qlt){const k=Math.min(1,max/Math.max(b.width,b.height));const c=document.createElement("canvas");c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",qlt))}
+function ap(){const i=$("#vimg");if(i)i.style.transform="translate("+vs.tx+"px,"+vs.ty+"px) scale("+vs.sc+")"}
+function openViewer(id){vi=curList.indexOf(id);if(vi<0){curList=[id];vi=0}showV()}
+function nav(d){const n=vi+d;if(n<0||n>=curList.length)return;vi=n;showV()}
+function closeV(){const el=$("#vw");el.classList.remove("open");el.innerHTML="";if(vu){URL.revokeObjectURL(vu);vu=""}render()}
+function showV(){
+  const id=curList[vi],p=PH.find(x=>x.id===id);
+  if(!p){closeV();return}
+  if(vu){URL.revokeObjectURL(vu);vu=""}
+  vs={sc:1,tx:0,ty:0};
+  const el=$("#vw");el.classList.add("open");
+  el.innerHTML=`<div class="top"><button class="btn" data-act="vclose">Fermer</button><span>${vi+1} / ${curList.length}<br><small id="vinf">Chargement…</small></span></div><img id="vimg" alt="" src="${url(p)}"><div class="bot"><select id="vsp" aria-label="Album" data-vsp="${id}"><option value="">À classer</option>${SP.map(s=>`<option value="${s.id}" ${s.id===p.sp?"selected":""}>${esc(s.name)}</option>`).join("")}</select><button class="btn dg" data-act="vdel" data-id="${id}">Supprimer</button></div>`;
+  getOne("im",id).then(async rec=>{
+    const say=t=>{const e=$("#vinf");if(e)e.textContent=t};
+    if(!rec){const p0=PH.find(x=>x.id===id),i0=$("#vimg");if(p0&&p0.aid&&i0){i0.src="/_blob/"+p0.aid;say("Photo en ligne, qualité d’origine")}else say(p0&&p0.remote?"Photo non envoyée en ligne (espace plein ou envoi interrompu) : réimportez-la depuis la galerie":"Original introuvable");return}
+    const b=rec instanceof Blob?rec:new Blob([rec.buf],{type:rec.type}),i=$("#vimg");
+    if(curList[vi]!==id||!i)return;
+    const load=u=>new Promise((res,rej)=>{const m=new Image();m.onload=()=>res(m);m.onerror=rej;m.src=u});
+    let u=URL.createObjectURL(b),im;
+    try{im=await load(u)}catch(e){
+      URL.revokeObjectURL(u);u="";
+      try{const bm=await bmp(b),k=Math.min(1,Math.sqrt(16e6/(bm.width*bm.height))),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const cb=await new Promise(r=>c.toBlob(r,"image/jpeg",.95));u=URL.createObjectURL(cb);im=await load(u)}
+      catch(e2){const p0=PH.find(x=>x.id===id);if(p0&&p0.aid&&$("#vimg")===i){i.src="/_blob/"+p0.aid;say("Photo en ligne, qualité d’origine");return}say("Original illisible ("+(b.type||"type inconnu")+", "+(b.size/1048576).toFixed(1)+" Mo)");return}
+    }
+    if(curList[vi]!==id||$("#vimg")!==i){URL.revokeObjectURL(u);return}
+    i.src=u;vu=u;say(im.naturalWidth+" × "+im.naturalHeight+" px, "+(b.size/1048576).toFixed(1)+" Mo");
+  });
+}
+let g={};
+const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+document.addEventListener("touchstart",e=>{
+  if(!e.target.closest("#vw")||e.target.closest(".top,.bot"))return;
+  const t=e.touches;
+  if(t.length===2){g={m:"p",d:dist(t),s:vs.sc}}
+  else{const now=Date.now();if(now-(g.t||0)<300){vs.sc=vs.sc>1?1:3;vs.tx=vs.ty=0;ap();g={};return}g={m:"d",x:t[0].clientX,y:t[0].clientY,tx:vs.tx,ty:vs.ty,t:now}}
+},{passive:true});
+document.addEventListener("touchmove",e=>{
+  if(!g.m||!e.target.closest("#vw"))return;
+  e.preventDefault();const t=e.touches;
+  if(g.m==="p"&&t.length===2)vs.sc=Math.min(6,Math.max(1,g.s*dist(t)/g.d));
+  else if(g.m==="d"&&vs.sc>1){vs.tx=g.tx+t[0].clientX-g.x;vs.ty=g.ty+t[0].clientY-g.y}
+  ap();
+},{passive:false});
+document.addEventListener("touchend",e=>{
+  if(!g.m)return;
+  if(vs.sc<1.05){vs.sc=1;vs.tx=vs.ty=0;ap()}
+  if(g.m==="d"&&vs.sc===1&&e.changedTouches.length){const dx=e.changedTouches[0].clientX-g.x,dy=e.changedTouches[0].clientY-g.y;if(Math.abs(dx)>60&&Math.abs(dy)<90){g={};nav(dx<0?1:-1);return}}
+  g={t:g.t};
+});
+document.addEventListener("keydown",e=>{if(!$("#vw").classList.contains("open"))return;if(e.key==="ArrowRight")nav(1);else if(e.key==="ArrowLeft")nav(-1);else if(e.key==="Escape")closeV()});
+function ld(on,t,p){const e=$("#ld");if(!on){e.classList.remove("open");e.innerHTML="";return}e.classList.add("open");e.innerHTML=`<div class="box"><b>${esc(t)}</b><div class="bar2"><i style="width:${Math.round((p||0)*100)}%"></i></div><small>Gardez l’appli ouverte au premier plan.</small></div>`}
+function sy(t){const e=$("#sy");if(!t){e.style.display="none";return}e.textContent=t;e.style.display="block"}
+async function bmp(f){try{return await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){try{return await createImageBitmap(f)}catch(e2){const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();return i}finally{setTimeout(()=>URL.revokeObjectURL(u),5000)}}}}
+async function importFiles(files,spId){
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});let n=0,dup=0,rest=0,bad=0,done=0;ld(1,"Préparation de "+plural(files.length,"photo")+"…",0);
+  for(const f of files){ld(1,"Import "+(++done)+" / "+files.length,(done-1)/files.length);
+    try{
+      const key=f.name+"|"+f.size+"|"+f.lastModified;const ex=PH.find(x=>x.key===key);const buf=await f.arrayBuffer(),ty=f.type||"image/jpeg";const b=await bmp(new Blob([buf],{type:ty}));
+      const th=await shrink(b,720,.9);
+      if(b.close)b.close();
+      if(ex){await put("im",{buf,type:ty},ex.id);ex.th=th;delete ex.remote;delete ex.aerr;await put("ph",ex);if(urls[ex.id]){URL.revokeObjectURL(urls[ex.id]);delete urls[ex.id]}dup++;continue}const id=uid();
+      const p={id,key,sp:spId||null,th,date:new Date(f.lastModified).toISOString().slice(0,10),place:"",size:"",notes:"",tags:[],added:Date.now()+n};
+      const m=await getOne("meta",key);if(m){Object.assign(p,{sp:m.sp||p.sp,date:m.date||p.date,place:m.place||"",size:m.size||"",notes:m.notes||"",tags:m.tags||[]});await del("meta",key);rest++}await put("im",{buf,type:ty},id);await put("ph",p);PH.push(p);n++;
+      
+    }catch(e){console.error(e);bad++}await new Promise(r=>setTimeout(r,0));
+  }
+  ld(0);toast(plural(n,"photo")+" ajoutée"+(n>1?"s":"")+(rest?", "+rest+" reclassée"+(rest>1?"s":"")+" depuis la sauvegarde":"")+(dup?", "+dup+" mise"+(dup>1?"s":"")+" à jour":"")+(bad?", "+bad+" non lue"+(bad>1?"s":""):""));render();syncAssets();
+}
+
+function match(s){if(!q)return true;const t=(s.name+" "+s.latin+" "+s.desc+" "+s.tags.join(" ")).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>t.includes(w))}
+function card(s){const c=cover(s.id),n=cnt(s.id);return `<button class="card" data-act="sp" data-id="${s.id}">${c?`<img src="${c}" alt="">`:`<i class="ph0"></i>`}<span><b>${esc(s.name)}</b><small>${plural(n,"photo")}</small></span></button>`}
+function list(){const l=SP.filter(match).sort((a,b)=>a.name.localeCompare(b.name,"fr"));return l.map(card).join("")||`<p class="mu empty">${SP.length?"Aucune espèce ne correspond.":"Importez les photos de votre dernière plongée, puis créez un album par espèce."}</p>`}
+function home(){
+  const inb=PH.filter(p=>!p.sp).length;
+  return `<h1>Carnet d’espèces</h1><p class="mu" style="margin:2px 0 0">${plural(SP.length,"espèce")}, ${plural(PH.length,"photo")}</p>
+  <div class="row"><label class="btn pri" style="margin:0">Importer des photos<input type="file" accept="image/*" multiple hidden data-imp=""></label><button class="btn" data-act="newsp">Nouvelle espèce</button></div>
+  ${inb?`<button class="inbox" data-act="inbox"><b>À classer</b><span>${plural(inb,"photo")} en attente</span></button>`:""}
+  
+  ${tab==="sp"?`<input class="search" id="q" type="search" placeholder="Chercher un nom, un tag, une description" value="${esc(q)}"><div class="grid sp" id="list">${list()}</div>`:`<div>${siteList()}</div>`}
+  ${backupBlock()}`;
+}
+function album(){
+  const inbox=view.t==="inbox",s=inbox?null:SP.find(x=>x.id===view.id);
+  if(!inbox&&!s){view={t:"home"};return home()}
+  const ps=PH.filter(p=>inbox?!p.sp:p.sp===s.id).sort((a,b)=>b.date.localeCompare(a.date)||b.added-a.added);
+  curList=ps.map(p=>p.id);let h=`<button class="back" data-act="home">‹ Toutes les espèces</button>`;
+  if(inbox)h+=`<h2>À classer</h2><p class="mu" style="margin:4px 0 0">Touchez « Sélectionner », cochez les photos d’une même espèce, puis choisissez l’album.</p>`;
+  else h+=`<label for="f1">Nom</label><input id="f1" data-k="s" data-id="${s.id}" data-f="name" value="${esc(s.name)}">
+  <label for="f2">Nom latin</label><input id="f2" data-k="s" data-id="${s.id}" data-f="latin" value="${esc(s.latin)}">
+  <label for="f3">Description</label><textarea id="f3" data-k="s" data-id="${s.id}" data-f="desc" placeholder="Comportement, habitat, signes distinctifs…">${esc(s.desc)}</textarea>
+  <label for="f4">Tags (séparés par des virgules)</label><input id="f4" data-k="s" data-id="${s.id}" data-f="tags" value="${esc(s.tags.join(", "))}" placeholder="nudibranche, Méditerranée, rare">`;
+  h+=`<div class="row">${inbox?"":`<label class="btn pri" style="margin:0">Ajouter des photos<input type="file" accept="image/*" multiple hidden data-imp="${s.id}"></label>`}<button class="btn" data-act="selmode">${selMode?"Annuler la sélection":"Sélectionner"}</button></div>
+  <p class="mu" style="margin:0 0 8px">${plural(ps.length,"photo")}</p>
+  <div class="grid ps">${ps.map(p=>`<button class="ph ${sel.has(p.id)?"on":""}" data-act="ph" data-id="${p.id}"><img src="${url(p)}" alt="Photo du ${esc(p.date)}"></button>`).join("")||`<p class="mu empty">Aucune photo pour l’instant.</p>`}</div>`;
+  if(!inbox)h+=`<div class="row" style="margin-top:28px"><button class="btn dg" data-act="delsp" data-id="${s.id}">Supprimer l’album</button></div>`;
+  if(selMode)h+=`<div class="bar"><select id="dest" aria-label="Classer dans"><option value="">Classer dans…</option>${SP.filter(x=>inbox||x.id!==s.id).sort((a,b)=>a.name.localeCompare(b.name,"fr")).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}<option value="__new">Nouvelle espèce…</option></select><button class="btn pri" data-act="move">${sel.size?"Classer ("+sel.size+")":"Classer"}</button><button class="btn dg" data-act="delsel">Supprimer</button></div>`;
+  return h;
+}
+const EOL="Éolidien : nudibranche portant des cérates (filaments) sur le dos ; se nourrit d’hydraires ou d’anémones selon l’espèce.",DOR="Doris aux couleurs vives, souvent bleu foncé rayé de jaune ou de blanc, avec un panache branchial central ; se nourrit d’éponges.";
+const GEN={Felimare:DOR,Felimida:DOR,Doris:"Nudibranche à manteau plat et panache de branchies en rosace à l’arrière ; se nourrit d’éponges.",Paradoris:"Nudibranche de type doris, au manteau plat.",Dendrodoris:"Doris au manteau plat et souple, qui broute des éponges.",Diaphorodoris:"Petit nudibranche de type doris, à papilles sur le dos.",Trapania:"Petit nudibranche élancé à appendices sur la tête et autour des branchies, souvent coloré.",Okenia:"Petit nudibranche allongé aux prolongements latéraux sur le manteau.",Tritonia:"Nudibranche à franges dorsales, qui se nourrit de coraux mous et de gorgones.",Marionia:"Nudibranche à franges dorsales de la famille des Tritoniidae.",Armina:"Nudibranche allongé à crêtes longitudinales sur le dos, qui se nourrit de pennatules."};
+["Flabellina","Paraflabellina","Luisella","Edmundsella","Cratena","Nemesignis","Godiva","Spurilla","Favorinus","Facelina","Berghia","Piseinotecus","Eubranchus","Calmella","Dicata"].forEach(g=>GEN[g]=EOL);
+const MED=`Mérou brun|Epinephelus marginatus|poisson|Grand poisson trapu des fonds rocheux, brun à taches claires. Curieux et territorial, protégé dans de nombreuses zones.
+Corb|Sciaena umbra|poisson|Poisson brun cuivré au corps haut, vivant en groupe dans les grottes et les failles, actif au crépuscule.
+Girelle|Coris julis|poisson|Petit labre très commun des herbiers et des rochers, dont le mâle (bande orange vif) et la femelle ont des livrées différentes.
+Castagnole|Chromis chromis|poisson|Petit poisson brun sombre en bancs au-dessus des tombants ; les juvéniles sont d’un bleu électrique.
+Sar commun|Diplodus sargus|poisson|Poisson argenté à bandes verticales sombres et anneau noir sur le pédoncule caudal.
+Sar à tête noire|Diplodus vulgaris|poisson|Poisson argenté marqué d’une bande noire derrière la tête et d’une autre sur le pédoncule caudal.
+Saupe|Sarpa salpa|poisson|Poisson gris argenté à lignes dorées horizontales, qui broute en bancs les herbiers et les algues.
+Oblade|Oblada melanura|poisson|Poisson argenté à grosse tache noire cernée de clair sur le pédoncule caudal, en bancs près de la surface.
+Daurade royale|Sparus aurata|poisson|Poisson argenté à bande dorée entre les yeux et tache noire sur l’opercule.
+Loup|Dicentrarchus labrax|poisson|Poisson argenté élancé qui chasse près des côtes et dans les estuaires.
+Denti|Dentex dentex|poisson|Grand prédateur argenté à reflets bleutés et tête bombée, près des tombants rocheux.
+Serran écriture|Serranus scriba|poisson|Petit serran à barres brunes et lignes bleues autour de la tête, souvent posé sur le fond.
+Serran chèvre|Serranus cabrilla|poisson|Serran rayé de fines lignes orangées, près du fond rocheux ou des herbiers.
+Rascasse brune|Scorpaena porcus|poisson|Poisson camouflé brun au corps irrégulier, épines venimeuses ; immobile sur les rochers.
+Rascasse rouge|Scorpaena scrofa|poisson|Grande rascasse rouge à tentacules sur la tête, épines venimeuses ; se cache dans les failles.
+Congre|Conger conger|poisson|Anguille marine robuste gris brun, gîte dans les épaves et les failles et sort la nuit.
+Murène|Muraena helena|poisson|Corps serpentiforme brun marbré de jaune, sans nageoires pectorales ; sort la tête des failles.
+Rouget de roche|Mullus surmuletus|poisson|Poisson rosé à bandes longitudinales, dont les deux barbillons fouillent le sable.
+Grande vive|Trachinus draco|poisson|Poisson enterré dans le sable, épines dorsales venimeuses.
+Uranoscope|Uranoscopus scaber|poisson|Poisson enterré dans le sable, yeux sur le dessus de la tête et bouche verticale.
+Gobie à bouche rouge|Gobius cruentatus|poisson|Petit gobie des fonds rocheux, reconnaissable à sa lèvre rouge.
+Blennie paon|Salaria pavo|poisson|Petite blennie des rochers peu profonds ; le mâle porte une crête sur la tête.
+Crénilabre paon|Symphodus tinca|poisson|Labre trapu vert olive à reflets bleus, dans les herbiers et les rochers.
+Roi des rougets|Apogon imberbis|poisson|Petit poisson rouge orangé aux grands yeux, caché le jour dans les grottes ; le mâle incube les œufs dans sa bouche.
+Barbier|Anthias anthias|poisson|Petit poisson rose orangé en bancs au pied des tombants et dans les grottes.
+Barracuda à bouche jaune|Sphyraena viridensis|poisson|Poisson longiligne argenté aux dents acérées, souvent en bancs près des tombants.
+Hippocampe moucheté|Hippocampus guttulatus|poisson|Hippocampe tacheté à crinière de filaments, accroché aux herbiers.
+Petite roussette|Scyliorhinus canicula|poisson|Petit requin tacheté de brun, qui pond des capsules d’œufs appelées bourses de sirène.
+Pastenague commune|Dasyatis pastinaca|poisson|Raie à disque losangique et dard venimeux sur la queue, posée sur le sable.
+Poisson-lune|Mola mola|poisson|Immense poisson discoïde qui vient parfois près des côtes ; rare en plongée.
+Rascasse volante|Pterois miles|poisson|Espèce invasive venue de mer Rouge, venimeuse, aux nageoires en éventail.
+Poulpe commun|Octopus vulgaris|céphalopode|Maître du camouflage qui change de couleur et de texture ; vit dans une tanière entourée de coquilles.
+Seiche commune|Sepia officinalis|céphalopode|Corps ovale bordé d’une nageoire ondulante, peau changeante ; pond des œufs noirs en grappes.
+Flabelline mauve|Flabellina affinis|nudibranche|Petit nudibranche violet portant des cérates à pointe orange ou blanche.
+Doris dalmatien|Peltodoris atromaculata|nudibranche|Nudibranche blanc crème tacheté de noir, qui se nourrit d’éponges.
+Doris géante|Felimare picta|nudibranche|Nudibranche bleu foncé à ligne jaune médiane et panache branchial.
+Spirographe|Sabella spallanzanii|ver|Ver tubicole à panache en spirale rouge brun, déployé dans le courant.
+Étoile de mer rouge|Echinaster sepositus|étoile de mer|Étoile rouge orangé à cinq bras fins, sur fonds rocheux et herbiers.
+Oursin violet|Paracentrotus lividus|oursin|Oursin à piquants violets qui creuse sa loge dans la roche.
+Holothurie noire|Holothuria tubulosa|holothurie|Concombre de mer brun sombre sur le sable et dans les herbiers.
+Gorgone rouge|Paramuricea clavata|gorgone|Gorgone rouge ou jaune très ramifiée des tombants peu éclairés, très fragile.
+Corail rouge|Corallium rubrum|corail|Corail colonial rouge des surplombs et des grottes sombres.
+Anémone verte|Anemonia sulcata|anémone|Anémone aux tentacules verts à bout violet, urticante, en eaux peu profondes.
+Anémone bijou|Corynactis viridis|anémone|Petits polypes colorés formant des tapis sur les parois.
+Anémone encroûtante jaune|Parazoanthus axinellae|anémone|Colonies de polypes jaune vif sur les tombants.
+Posidonie|Posidonia oceanica|plante|Plante marine à fleurs formant de vastes herbiers, essentiels à la biodiversité.
+Grande nacre|Pinna nobilis|mollusque|Plus grand bivalve de Méditerranée, planté verticalement ; espèce très menacée et protégée.
+Langouste rouge|Palinurus elephas|crustacé|Grosse langouste rouge sans pinces aux longues antennes, cachée dans les failles.
+Cigale de mer|Scyllarides latus|crustacé|Crustacé nocturne aux antennes aplaties en plaques.
+Araïgnée de mer|Maja squinado|crustacé|Crabe à carapace pointue, qui se camoufle avec des algues et des éponges.
+Pélagie|Pelagia noctiluca|méduse|Méduse mauve très urticante, parfois abondante certaines années.
+Tortue caouanne|Caretta caretta|reptile|Tortue marine à grosse tête et carapace brun rouge ; rare en plongée, protégée.
+Dauphin bleu et blanc|Stenella coeruleoalba|mammifère|Dauphin à flancs bleutés et ventre clair, vivant en groupes au large.
+Grand dauphin|Tursiops truncatus|mammifère|Dauphin robuste gris, curieux, parfois près des côtes.
+Doris tricolore|Felimare tricolor|nudibranche|
+Doris de Villefranche|Felimare villafranca|nudibranche|
+Doris céleste|Felimare orsinii|nudibranche|
+Doris de Fontandrau|Felimare fontandraui|nudibranche|
+Doris cantabrique|Felimare cantabrica|nudibranche|
+Doris de Krohn|Felimida krohni|nudibranche|
+Doris élégante|Felimida elegantula|nudibranche|
+Doris tachetée mauve|Felimida luteorosea|nudibranche|
+Doris de Brito|Felimida binza|nudibranche|
+Citron de mer|Doris pseudoargus|nudibranche|Grand nudibranche jaune à brun marbré, au dos couvert de tubercules, avec un panache de branchies en rosace à l’arrière ; se nourrit d’éponges.
+Doris verruqueuse|Doris verrucosa|nudibranche|
+Doris ocellée|Doris ocelligera|nudibranche|
+Doris ponctuée|Doris sticta|nudibranche|
+Doris disgracieuse|Paradoris indecora|nudibranche|
+Doris à papilles rouges|Diaphorodoris papillata|nudibranche|
+Doris blanc à couronne d’or|Diaphorodoris alba|nudibranche|
+Doris marbrée|Dendrodoris limbata|nudibranche|
+Doris grandiflora|Dendrodoris grandiflora|nudibranche|
+Doris écarlate|Dendrodoris herytra|nudibranche|
+Phyllis à ponctuations blanches|Phyllidia flava|nudibranche|Nudibranche au dos tuberculeux ; chez les Phyllidiidae, les branchies sont placées sous le manteau.
+Aegires à points lumineux|Aegires punctilucens|nudibranche|Petit nudibranche couvert de tubercules.
+Okénia de Méditerranée|Okenia mediterranea|nudibranche|
+Trapanie blanche|Trapania pallida|nudibranche|
+Trapanie rayée|Trapania lineata|nudibranche|
+Kaloplocamus rameux|Kaloplocamus ramosus|nudibranche|Nudibranche aux nombreux appendices ramifiés sur le manteau.
+Limace de mer poilue|Acanthodoris pilosa|nudibranche|Nudibranche au manteau couvert de papilles molles, d’aspect velu.
+Polycère quadrillé|Polycera quadrilineata|nudibranche|Petit nudibranche élancé à lignes et points jaunes, avec des appendices à l’avant et autour des branchies.
+Limace arlequin|Crimora papillata|nudibranche|
+Goniodoris castanea|Goniodoris castanea|nudibranche|
+Flabelline d’Ischia|Paraflabellina ischitana|nudibranche|
+Flabelline blanche|Luisella babai|nudibranche|
+Coryphelle mauve|Edmundsella pedata|nudibranche|
+Coryphelle argentée|Flabellina lineata|nudibranche|
+Cratène migratrice|Cratena peregrina|nudibranche|Éolidien courant, qui se nourrit d’hydraires.
+Godiva orange|Nemesignis banyulensis|nudibranche|
+Godiva quadricolore|Godiva quadricolor|nudibranche|
+Spurille de Naples|Spurilla neapolitana|nudibranche|Éolidien translucide dont les cérates prennent la teinte des anémones dont il se nourrit.
+Favorinus branchialis|Favorinus branchialis|nudibranche|Éolidien qui se nourrit de pontes d’autres nudibranches.
+Faceline de Bostrych|Facelina bostoniensis|nudibranche|
+Faceline couronnée|Facelina auriculata|nudibranche|
+Berghia bleuâtre|Berghia coerulescens|nudibranche|
+Piseinotecus de Gabinier|Piseinotecus gabinieri|nudibranche|
+Eubranchus tricolore|Eubranchus tricolor|nudibranche|
+Calmella cavolini|Calmella cavolini|nudibranche|
+Dicata odhneri|Dicata odhneri|nudibranche|
+Antiopelle|Janolus cristatus|nudibranche|Nudibranche translucide à cérates en massue, qui se nourrit de bryozoaires.
+Tritonie des gorgones|Tritonia nilsodhneri|nudibranche|Nudibranche qui vit sur les gorgones dont il se nourrit.
+Tritonie striée|Tritonia striata|nudibranche|
+Marionia|Marionia blainvillea|nudibranche|
+Téthys fimbria|Tethys fimbria|nudibranche|Grand nudibranche translucide à large voile buccal frangé, capable de nager.
+Doto coronata|Doto coronata|nudibranche|Très petit nudibranche à cérates tuberculeux, qui se nourrit d’hydraires.
+Armina tachetée|Armina maculata|nudibranche|
+Armina tigrée|Armina tigrina|nudibranche|`.split("\n").map(l=>{const [n,la,c,d]=l.split("|");return{n,l:la,c,d:d||GEN[la.split(" ")[0]]||"Nudibranche de Méditerranée."}});
+const flat=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function sugg(v){const el=$("#sg");if(!el)return;const k=flat(v.trim()).split(/\s+/).filter(Boolean);if(!k.length||v.trim().length<2){el.innerHTML="";return}const r=MED.filter(m=>{const t=flat(m.n+" "+m.l);return k.every(w=>t.includes(w))}).slice(0,12);el.innerHTML=r.map(m=>`<button class="sg" data-act="pick" data-id="${MED.indexOf(m)}"><b>${esc(m.n)}</b><small>${esc(m.l)}</small></button>`).join("")}
+const sites=()=>[...new Set(PH.map(p=>p.place).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
+const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"site";
+const seen=ps=>{const m={};ps.forEach(p=>{if(p.place)m[p.place]=(m[p.place]||0)+1});const k=Object.keys(m);return k.length?". Observée à : "+k.map(x=>esc(x)+" ("+m[x]+")").join(", "):""};
+function siteList(){
+  const l=sites(),un=PH.filter(p=>!p.place).length;
+  return (l.map(s=>{const ps=PH.filter(p=>p.place===s),n=new Set(ps.map(p=>p.sp).filter(Boolean)).size;return `<button class="site" data-act="site" data-id="${slug(s)}"><b>${esc(s)}</b><small>${plural(ps.length,"photo")}, ${plural(n,"espèce")}</small></button>`}).join("")||`<p class="mu empty">Aucun site renseigné. Sélectionnez des photos dans un album, puis touchez « Site » pour l’indiquer d’un coup.</p>`)+(un&&l.length?`<p class="mu">${plural(un,"photo")} sans site.</p>`:"");
+}
+function siteView(){
+  const name=sites().find(s=>slug(s)===view.id);
+  if(!name){view={t:"home"};return home()}
+  const ps=PH.filter(p=>p.place===name),dt=ps.map(p=>p.date).sort();
+  const g=[...new Set(ps.map(p=>p.sp||""))].map(id=>({id,s:SP.find(x=>x.id===id)})).sort((a,b)=>(a.s?a.s.name:"~").localeCompare(b.s?b.s.name:"~","fr"));
+  return `<button class="back" data-act="home">‹ Sites de plongée</button><h2>${esc(name)}</h2><p class="mu" style="margin:4px 0 0">${plural(ps.length,"photo")}${dt.length?", du "+dt[0]+" au "+dt[dt.length-1]:""}</p>`+g.map(x=>`<h3>${x.s?esc(x.s.name):"À classer"}</h3><div class="grid ps">${ps.filter(p=>(p.sp||"")===x.id).map(p=>`<button class="ph" data-act="ph" data-id="${p.id}"><img src="${url(p)}" alt=""></button>`).join("")}</div>`).join("");
+}
+function setIcon(u){document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.remove());["apple-touch-icon","icon"].forEach(r=>{const l=document.createElement("link");l.rel=r;l.sizes="180x180";l.href=u;document.head.appendChild(l)})}
+async function initIcon(){try{const u=await getOne("im","_icon");if(u)setIcon(u)}catch(e){}}
+async function pickIcon(f){try{const b=await createImageBitmap(f,{imageOrientation:"from-image"}),c=document.createElement("canvas");c.width=c.height=180;const s=Math.min(b.width,b.height);c.getContext("2d").drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,180,180);if(b.close)b.close();const u=c.toDataURL("image/png");await put("im",u,"_icon");setIcon(u);toast("Icône mise à jour")}catch(e){toast("Photo non lue")}}
+const lib=k=>CL.db.collection("data/users/"+CL.uid+"/lib/"+k);
+function mir(n,o){if(!CL.db||(n!=="sp"&&n!=="ph"))return;const m={...o};delete m.th;delete m.remote;lib(n).doc(o.id).set(m).catch(e=>console.error(e))}
+function mirDel(n,k){if(!CL.db||(n!=="sp"&&n!=="ph"))return;lib(n).doc(k).delete().catch(e=>console.error(e))}
+async function toWeb(b){const bm=await bmp(b),k=Math.min(1,Math.sqrt(16e6/(bm.width*bm.height))),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.95))}
+async function pull(){
+  const [a,b]=await Promise.all([lib("sp").get(),lib("ph").get()]);
+  const cs=new Set(),cp=new Set();
+  for(const d of a.docs){cs.add(d.id);if(!SP.some(x=>x.id===d.id)){const s=d.data();SP.push(s);await rq(st("sp","readwrite").put(s))}}
+  for(const d of b.docs){cp.add(d.id);const m=d.data(),l=PH.find(x=>x.id===d.id);if(!l)PH.push({...m,remote:true});else if(m.aid&&!l.aid){l.aid=m.aid;l.tid=m.tid}}
+  SP.forEach(s=>{if(!cs.has(s.id))mir("sp",s)});
+  PH.forEach(p=>{if(!cp.has(p.id)&&!p.remote)mir("ph",p)});
+  render();syncAssets();
+}
+async function syncAssets(){
+  if(syncing||!CL.as)return;syncing=true;storInfo();
+  try{
+    const todo=PH.filter(x=>!x.aid&&!x.remote&&!x.aerr);let k=0;for(const p of todo){sy("Envoi en ligne "+(++k)+" / "+todo.length);
+      try{
+        const rec=await getOne("im",p.id);if(!rec)continue;
+        let b=rec instanceof Blob?rec:new Blob([rec.buf],{type:rec.type});
+        if(!/^image\/(jpeg|png)$/.test(b.type))b=await toWeb(b);
+        const r=await CL.as.upload(b);p.aid=r.id;
+        if(p.th){const t=await CL.as.upload(p.th);p.tid=t.id}
+        await put("ph",p);storInfo();
+      }catch(e){console.error(e);if(/quota|exhaust|limit|full|rate/i.test((e&&(e.code||e.message))||"")){CL.err="quota";break}p.aerr=1}
+    }
+  }finally{syncing=false;sy("");storInfo()}
+}
+async function initCloud(){
+  try{
+    if(!window.claude)return;
+    const [db,as,us]=await Promise.all([claude.use("db").catch(()=>null),claude.use("assets").catch(()=>null),claude.use("user").catch(()=>null)]);
+    const uid=us?await us.id():null;
+    if(!db||!uid){storInfo();return}
+    CL={db,as,uid};await pull();
+  }catch(e){console.error(e)}
+  storInfo();
+}
+async function storInfo(){const e=$("#stor");if(!e||!navigator.storage)return;try{const s=await navigator.storage.estimate(),p=navigator.storage.persisted?await navigator.storage.persisted():false;e.textContent="Stockage sur ce téléphone : "+((s.usage||0)/1048576).toFixed(0)+" Mo utilisés sur "+((s.quota||0)/1073741824).toFixed(1)+" Go disponibles. Protection contre l’effacement automatique : "+(p?"activée":"non garantie")+".";}catch(x){}}
+async function storInfoOld(){const e=$("#stor");if(!e||!navigator.storage)return;try{const s=await navigator.storage.estimate(),p=navigator.storage.persisted?await navigator.storage.persisted():false;e.textContent="Stockage : "+((s.usage||0)/1048576).toFixed(0)+" Mo utilisés sur "+((s.quota||0)/1073741824).toFixed(1)+" Go disponibles. Protection contre l’effacement automatique : "+(p?"activée":"non garantie")+"."}catch(x){}}
+function lastBk(){try{return localStorage.getItem("bk")||""}catch(e){return ""}}
+function backupBlock(){return `<div class="bk"><h3>Sauvegarde</h3><p class="mu" id="stor" style="margin:0 0 6px"></p><p class="mu" style="margin:0 0 10px">Dernière sauvegarde : ${lastBk()||"jamais"}. Vos photos originales restent dans votre galerie ; la sauvegarde garde les albums, descriptions, tags et le classement de chaque photo.</p><div class="row" style="margin:0"><button class="btn pri" data-act="backup">Sauvegarder mes albums</button><label class="btn" style="margin:0">Restaurer<input type="file" accept=".json,application/json" hidden data-restore=""></label></div><h3>Icône de l’appli</h3><p class="mu" style="margin:0 0 10px">Choisissez la photo qui servira d’icône. Supprimez ensuite le raccourci de l’écran d’accueil et ajoutez-le de nouveau pour la voir.</p><label class="btn" style="margin:0">Choisir une photo<input type="file" accept="image/*" hidden data-icon=""></label></div>`}
+async function doBackup(){
+  const data={v:1,date:new Date().toISOString(),species:SP,photos:PH.map(p=>({key:p.key||null,sp:p.sp,date:p.date,place:p.place,size:p.size,notes:p.notes,tags:p.tags}))};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));a.download="carnet-especes-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();
+  try{localStorage.setItem("bk",new Date().toLocaleDateString("fr-FR"))}catch(e){}
+  toast("Sauvegarde créée");render();
+}
+async function doRestore(f){
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||!Array.isArray(d.species)||!Array.isArray(d.photos))throw 0;
+    for(const s of d.species){if(!SP.some(x=>x.id===s.id)){await put("sp",s);SP.push(s)}}
+    for(const m of d.photos){if(!m.key)continue;const p=PH.find(x=>x.key===m.key);if(p){Object.assign(p,{sp:m.sp,date:m.date||p.date,place:m.place||"",size:m.size||"",notes:m.notes||"",tags:m.tags||[]});await put("ph",p)}else await put("meta",m)}
+    toast("Albums restaurés. Réimportez vos photos : elles seront reclassées automatiquement.");render();
+  }catch(e){toast("Fichier de sauvegarde non valide")}
+}
+function render(){$("#app").innerHTML=view.t==="home"?home():view.t==="site"?siteView():album();if(view.t==="home")storInfo()}
+
+function md(h){const m=$("#md");m.innerHTML=h;m.classList.add("open")}
+function closeMd(){$("#md").classList.remove("open");$("#md").innerHTML="";pending=false;render()}
+function newSpModal(){md(`<div class="sheet" role="dialog" aria-label="Nouvelle espèce"><h2>Nouvelle espèce</h2><p class="mu" style="margin:4px 0 0;font-size:14px">Tapez un nom pour obtenir des suggestions de Méditerranée. Tout reste modifiable.</p><label for="n1">Nom</label><input id="n1" autocomplete="off" placeholder="Ex. Mérou brun, nudibranche, poulpe…"><div id="sg"></div><label for="n2">Nom latin</label><input id="n2"><label for="n3">Description</label><textarea id="n3"></textarea><label for="n4">Tags (séparés par des virgules)</label><input id="n4"><div class="row"><button class="btn pri" data-act="mksp">Créer l’album</button><button class="btn" data-act="close">Annuler</button></div></div>`);setTimeout(()=>$("#n1").focus(),50)}
+async function openPhoto(id){
+  const p=PH.find(x=>x.id===id);if(!p)return;
+  const a=`data-k="p" data-id="${id}"`;
+  md(`<div class="sheet" role="dialog" aria-label="Détails de la photo"><img id="big" alt="">
+  <label for="p0">Espèce</label><select id="p0" ${a} data-f="sp"><option value="">À classer</option>${SP.map(s=>`<option value="${s.id}" ${s.id===p.sp?"selected":""}>${esc(s.name)}</option>`).join("")}</select>
+  <label for="p1">Site de plongée</label><input id="p1" list="sites" ${a} data-f="place" value="${esc(p.place)}" placeholder="Ex. Tombant du Cap"><datalist id="sites">${sites().map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
+  <label for="p2">Date</label><input id="p2" type="date" ${a} data-f="date" value="${esc(p.date)}">
+  <label for="p3">Taille</label><input id="p3" ${a} data-f="size" value="${esc(p.size)}" placeholder="Ex. 4 cm">
+  <label for="p4">Notes (spécificités)</label><textarea id="p4" ${a} data-f="notes">${esc(p.notes)}</textarea>
+  <label for="p5">Tags (séparés par des virgules)</label><input id="p5" ${a} data-f="tags" value="${esc(p.tags.join(", "))}">
+  <div class="row"><button class="btn dg" data-act="delph" data-id="${id}">Supprimer la photo</button><button class="btn pri" data-act="close">Terminé</button></div></div>`);
+  const b=await getOne("im",id);if(b&&$("#big"))$("#big").src=URL.createObjectURL(b);
+}
+async function removePhotos(ids){for(const id of ids){const q0=PH.find(x=>x.id===id);if(q0&&CL.as){if(q0.aid)CL.as.delete(q0.aid).catch(()=>{});if(q0.tid)CL.as.delete(q0.tid).catch(()=>{})}await del("ph",id);await del("im",id);PH=PH.filter(p=>p.id!==id);if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}}}
+function twoStep(e,key){if(armed!==key){armed=key;e.textContent="Confirmer la suppression";return false}armed="";return true}
+async function moveSel(dest){for(const id of sel){const p=PH.find(x=>x.id===id);if(p){p.sp=dest;await put("ph",p)}}toast(plural(sel.size,"photo")+" classée"+(sel.size>1?"s":""));sel.clear();selMode=false;render()}
+
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-act]");if(!t)return;
+  const a=t.dataset.act,id=t.dataset.id;
+  if(a==="home")location.hash="";
+  else if(a==="sp")location.hash="sp-"+id;
+  else if(a==="inbox")location.hash="inbox";
+  else if(a==="selmode"){selMode=!selMode;sel.clear();render()}
+  else if(a==="ph"){if(selMode){sel.has(id)?sel.delete(id):sel.add(id);render()}else openViewer(id)}
+  else if(a==="newsp"){pending=false;newSpModal()}
+  else if(a==="mksp"){
+    const name=$("#n1").value.trim();if(!name){$("#n1").focus();return}
+    const s={id:uid(),name,latin:$("#n2").value.trim(),desc:$("#n3").value.trim(),tags:$("#n4").value.split(",").map(x=>x.trim()).filter(Boolean)};
+    await put("sp",s);SP.push(s);
+    if(pending&&sel.size){await moveSel(s.id)}
+    pending=false;$("#md").classList.remove("open");$("#md").innerHTML="";
+    if(view.t==="home")location.hash="sp-"+s.id;else render();
+  }
+  else if(a==="move"){
+    const d=$("#dest").value;if(!d||!sel.size){toast("Choisissez des photos et un album");return}
+    if(d==="__new"){pending=true;newSpModal()}else moveSel(d);
+  }
+  else if(a==="delsel"){if(!sel.size){toast("Aucune photo sélectionnée");return}if(twoStep(t,"sel")){await removePhotos([...sel]);sel.clear();selMode=false;render()}}
+  else if(a==="delsp"){if(twoStep(t,"sp"+id)){for(const p of PH.filter(x=>x.sp===id)){p.sp=null;await put("ph",p)}await del("sp",id);SP=SP.filter(s=>s.id!==id);toast("Album supprimé, photos à reclasser");location.hash=""}}
+  else if(a==="delph"){if(twoStep(t,"ph"+id)){await removePhotos([id]);closeMd()}}
+  else if(a==="vclose")closeV();
+  else if(a==="vdel"){if(twoStep(t,"v"+id)){await removePhotos([id]);curList=curList.filter(x=>x!==id);if(!curList.length){closeV();return}vi=Math.min(vi,curList.length-1);showV()}}
+  else if(a==="close")closeMd();
+  else if(a==="pick"){const m=MED[+id];$("#n1").value=m.n;$("#n2").value=m.l;$("#n3").value=m.d;$("#n4").value=m.c+", Méditerranée";$("#sg").innerHTML=""}
+  else if(a==="tab"){tab=id;render()}
+  else if(a==="site")location.hash="site-"+id;
+  else if(a==="backup")doBackup();
+  else if(a==="setsite"){if(!sel.size){toast("Aucune photo sélectionnée");return}md(`<div class="sheet" role="dialog" aria-label="Site de plongée"><h2>Site de plongée</h2><p class="mu" style="margin:4px 0 0">Appliqué à ${plural(sel.size,"photo")}.</p><label for="s1">Site</label><input id="s1" list="sites" placeholder="Ex. Tombant du Cap"><datalist id="sites">${sites().map(s=>`<option value="${esc(s)}">`).join("")}</datalist><div class="row"><button class="btn pri" data-act="applysite">Appliquer</button><button class="btn" data-act="close">Annuler</button></div></div>`)}
+  else if(a==="applysite"){const v=$("#s1").value.trim();for(const i of sel){const p=PH.find(x=>x.id===i);if(p){p.place=v;await put("ph",p)}}toast("Site appliqué");$("#md").classList.remove("open");$("#md").innerHTML="";sel.clear();selMode=false;render()}
+});
+document.addEventListener("change",async e=>{
+  const t=e.target,d=t.dataset;
+  if(d.vsp){const p=PH.find(x=>x.id===d.vsp);if(p){p.sp=t.value||null;await put("ph",p);toast("Photo classée")}return}if("icon" in d){const f=t.files[0];t.value="";if(f)pickIcon(f);return}if("restore" in d){const f=t.files[0];t.value="";if(f)doRestore(f);return}if("imp" in d){const f=[...t.files];if(f.length)importFiles(f,d.imp||null).finally(()=>{t.value=""});return}
+  if(d.f){
+    const o=d.k==="p"?PH.find(x=>x.id===d.id):SP.find(x=>x.id===d.id);if(!o)return;
+    let v=t.value;if(d.f==="tags")v=v.split(",").map(x=>x.trim()).filter(Boolean);if(d.f==="sp")v=v||null;
+    o[d.f]=v;await put(d.k==="p"?"ph":"sp",o);toast("Enregistré");
+  }
+});
+document.addEventListener("input",e=>{if(e.target.id==="n1")sugg(e.target.value);if(e.target.id==="q"){q=e.target.value;$("#list").innerHTML=list()}});
+function route(){const h=location.hash.slice(1);view=h==="inbox"?{t:"inbox"}:h.startsWith("sp-")?{t:"sp",id:h.slice(3)}:h.startsWith("site-")?{t:"site",id:h.slice(5)}:{t:"home"};sel.clear();selMode=false;armed="";render();scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+(async()=>{
+  try{
+    db=await openDB();SP=await getAll("sp");PH=await getAll("ph");
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});initIcon();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+    route();
+  }catch(err){$("#app").innerHTML="<h1>Stockage indisponible</h1><p class='mu'>Ce navigateur bloque le stockage local. Ouvrez la page dans Safari ou Chrome, hors navigation privée.</p>"}
+})();
+</script></body></html>
