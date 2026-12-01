@@ -316,11 +316,17 @@ Crabe vert|Carcinus aestuarii|crustacé|Crabe commun des côtes et des zones peu
 Crabe marbré|Pachygrapsus marmoratus|crustacé|Petit crabe très commun sur les rochers du bord de mer, à carapace carrée marbrée de foncé et de clair.
 Crabe enragé|Eriphia verrucosa|crustacé|Crabe trapu aux fortes pinces et à carapace rugueuse, brun à rouge, qui vit dans les rochers peu profonds.
 Squille|Squilla mantis|crustacé|Crustacé aux pattes ravisseuses repliées comme celles d’une mante, qui vit dans des terriers sur fonds sableux ou vaseux.
-Crevette nettoyeuse|Lysmata seticaudata|crustacé|Crevette rouge à bande dorsale blanche et longues antennes blanches, cachée dans les failles et les grottes.
+Crevette cavernicole rouge (nettoyeuse, monégasque)|Lysmata seticaudata|crustacé|Crevette rouge à bande dorsale blanche et longues antennes blanches, cachée dans les failles et les grottes.
 Crevette bouquet commun|Palaemon serratus|crustacé|Crevette translucide à fines lignes sombres, très commune dans les roches et les herbiers peu profonds.
 Pagure (bernard-l’ermite)|Dardanus calidus|crustacé|Pagure du genre Dardanus, à abdomen mou protégé dans une coquille vide de gastéropode qu’il change en grandissant ; souvent associé à des anémones.
 Porcelaine|Luria lurida|mollusque|Gastéropode à coquille lisse, brillante et ovale, que le manteau recouvre en partie ; actif la nuit sur fonds rocheux.
-Haminoé ovale|Haminoea sp.|mollusque|Petit gastéropode à coquille fine, fragile et ovale, en partie recouverte par le corps ; broute les algues sur fonds sableux et herbiers.`.split("\n").map(l=>{const [n,la,c,d]=l.split("|");return{n,l:la,c,d:d||GEN[la.split(" ")[0]]||"Nudibranche de Méditerranée."}});
+Haminoé ovale|Haminoea sp.|mollusque|Petit gastéropode à coquille fine, fragile et ovale, en partie recouverte par le corps ; broute les algues sur fonds sableux et herbiers.
+Crevette jaune cavernicole|Stenopus spinosus|crustacé|Crevette jaune épineuse aux longues antennes blanches, qui vit dans les grottes et sous les surplombs.
+Crevette cavernicole rayée (crevette narval)|Plesionika narval|crustacé|Crevette rayée de Méditerranée, qui fréquente les grottes et les surplombs.
+Crevette danseuse||crustacé|Nom latin et description à compléter.
+Anémone charnue||anémone|Nom latin et description à compléter.
+Grand cérianthe|Cerianthus membranaceus|anémone|Grande anémone tubicole vivant dans un long tube enfoui dans le sable ou la vase, avec deux couronnes de tentacules, courts autour de la bouche et longs sur le pourtour, qui se rétractent dans le tube.
+Galathée bicolore||crustacé|Nom latin et description à compléter.`.split("\n").map(l=>{const [n,la,c,d]=l.split("|");return{n,l:la,c,d:d||GEN[la.split(" ")[0]]||"Nudibranche de Méditerranée."}});
 const flat=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function sugg(v){const el=$("#sg");if(!el)return;const k=flat(v.trim()).split(/\s+/).filter(Boolean);if(!k.length||v.trim().length<2){el.innerHTML="";return}const r=MED.filter(m=>{const t=flat(m.n+" "+m.l);return k.every(w=>t.includes(w))}).slice(0,12);el.innerHTML=r.map(m=>`<button class="sg" data-act="pick" data-id="${MED.indexOf(m)}"><b>${esc(m.n)}</b><small>${esc(m.l)}</small></button>`).join("")}
 const sites=()=>[...new Set(PH.map(p=>p.place).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
