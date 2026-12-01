@@ -217,7 +217,7 @@ Rascasse brune|Scorpaena porcus|poisson|Poisson camouflé brun au corps irrégul
 Rascasse rouge|Scorpaena scrofa|poisson|Grande rascasse rouge à tentacules sur la tête, épines venimeuses ; se cache dans les failles.
 Congre|Conger conger|poisson|Anguille marine robuste gris brun, gîte dans les épaves et les failles et sort la nuit.
 Murène|Muraena helena|poisson|Corps serpentiforme brun marbré de jaune, sans nageoires pectorales ; sort la tête des failles.
-Rouget de roche|Mullus surmuletus|poisson|Poisson rosé à bandes longitudinales, dont les deux barbillons fouillent le sable.
+Rouget barbet de roche|Mullus surmuletus|poisson|Poisson rosé à bandes longitudinales, dont les deux barbillons fouillent le sable.
 Grande vive|Trachinus draco|poisson|Poisson enterré dans le sable, épines dorsales venimeuses.
 Uranoscope|Uranoscopus scaber|poisson|Poisson enterré dans le sable, yeux sur le dessus de la tête et bouche verticale.
 Gobie à bouche rouge|Gobius cruentatus|poisson|Petit gobie des fonds rocheux, reconnaissable à sa lèvre rouge.
@@ -273,7 +273,7 @@ Doris blanc à couronne d’or|Diaphorodoris alba|nudibranche|
 Doris marbrée|Dendrodoris limbata|nudibranche|
 Doris grandiflora|Dendrodoris grandiflora|nudibranche|
 Doris écarlate|Dendrodoris herytra|nudibranche|
-Phyllis à ponctuations blanches|Phyllidia flava|nudibranche|Nudibranche au dos tuberculeux ; chez les Phyllidiidae, les branchies sont placées sous le manteau.
+Phyllidie tachetée / Phyllis à ponctuations blanches|Phyllidia flava|nudibranche|Nudibranche au dos tuberculeux ; chez les Phyllidiidae, les branchies sont placées sous le manteau.
 Aegires à points lumineux|Aegires punctilucens|nudibranche|Petit nudibranche couvert de tubercules.
 Okénia de Méditerranée|Okenia mediterranea|nudibranche|
 Trapanie blanche|Trapania pallida|nudibranche|
@@ -306,7 +306,21 @@ Marionia|Marionia blainvillea|nudibranche|
 Téthys fimbria|Tethys fimbria|nudibranche|Grand nudibranche translucide à large voile buccal frangé, capable de nager.
 Doto coronata|Doto coronata|nudibranche|Très petit nudibranche à cérates tuberculeux, qui se nourrit d’hydraires.
 Armina tachetée|Armina maculata|nudibranche|
-Armina tigrée|Armina tigrina|nudibranche|`.split("\n").map(l=>{const [n,la,c,d]=l.split("|");return{n,l:la,c,d:d||GEN[la.split(" ")[0]]||"Nudibranche de Méditerranée."}});
+Armina tigrée|Armina tigrina|nudibranche|
+Étoile de mer polaire|Marthasterias glacialis|étoile de mer|Grande étoile de mer à cinq bras couverts de rangées d’épines ; couleur variable, du brun verdâtre au rougeâtre.
+Ver plat (polyclade)|Polycladida|ver|Ver plat marin au corps mince et ovale, qui glisse ou nage en ondulant ; les teintes varient selon l’espèce, dont certaines roses.
+Serpule|Serpula vermicularis|ver|Ver tubicole à tube calcaire blanc et panache de branchies coloré, qui se rétracte brusquement dans son tube au moindre danger.
+Protule|Protula tubularia|ver|Grand ver tubicole à tube calcaire blanc et panache de filaments, qui se rétracte au moindre danger.
+Gorgone jaune|Eunicella cavolini|gorgone|Gorgone jaune à ramification éparse, sur les parois et tombants peu éclairés ; polypes clairs.
+Crabe vert|Carcinus aestuarii|crustacé|Crabe commun des côtes et des zones peu profondes, à carapace vert brun.
+Crabe marbré|Pachygrapsus marmoratus|crustacé|Petit crabe très commun sur les rochers du bord de mer, à carapace carrée marbrée de foncé et de clair.
+Crabe enragé|Eriphia verrucosa|crustacé|Crabe trapu aux fortes pinces et à carapace rugueuse, brun à rouge, qui vit dans les rochers peu profonds.
+Squille|Squilla mantis|crustacé|Crustacé aux pattes ravisseuses repliées comme celles d’une mante, qui vit dans des terriers sur fonds sableux ou vaseux.
+Crevette nettoyeuse|Lysmata seticaudata|crustacé|Crevette rouge à bande dorsale blanche et longues antennes blanches, cachée dans les failles et les grottes.
+Crevette bouquet commun|Palaemon serratus|crustacé|Crevette translucide à fines lignes sombres, très commune dans les roches et les herbiers peu profonds.
+Pagure (bernard-l’ermite)|Paguroidea|crustacé|Crustacé à abdomen mou, protégé dans une coquille vide de gastéropode qu’il change en grandissant ; souvent associé à une anémone.
+Porcelaine|Luria lurida|mollusque|Gastéropode à coquille lisse, brillante et ovale, que le manteau recouvre en partie ; actif la nuit sur fonds rocheux.
+Haminoé ovale|Haminoea sp.|mollusque|Petit gastéropode à coquille fine, fragile et ovale, en partie recouverte par le corps ; broute les algues sur fonds sableux et herbiers.`.split("\n").map(l=>{const [n,la,c,d]=l.split("|");return{n,l:la,c,d:d||GEN[la.split(" ")[0]]||"Nudibranche de Méditerranée."}});
 const flat=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function sugg(v){const el=$("#sg");if(!el)return;const k=flat(v.trim()).split(/\s+/).filter(Boolean);if(!k.length||v.trim().length<2){el.innerHTML="";return}const r=MED.filter(m=>{const t=flat(m.n+" "+m.l);return k.every(w=>t.includes(w))}).slice(0,12);el.innerHTML=r.map(m=>`<button class="sg" data-act="pick" data-id="${MED.indexOf(m)}"><b>${esc(m.n)}</b><small>${esc(m.l)}</small></button>`).join("")}
 const sites=()=>[...new Set(PH.map(p=>p.place).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
