@@ -307,8 +307,8 @@ Téthys fimbria|Tethys fimbria|nudibranche|Grand nudibranche translucide à larg
 Doto coronata|Doto coronata|nudibranche|Très petit nudibranche à cérates tuberculeux, qui se nourrit d’hydraires.
 Armina tachetée|Armina maculata|nudibranche|
 Armina tigrée|Armina tigrina|nudibranche|
-Étoile de mer polaire|Marthasterias glacialis|étoile de mer|Grande étoile de mer à cinq bras couverts de rangées d’épines ; couleur variable, du brun verdâtre au rougeâtre.
-Ver plat (polyclade)|Polycladida|ver|Ver plat marin au corps mince et ovale, qui glisse ou nage en ondulant ; les teintes varient selon l’espèce, dont certaines roses.
+Étoile de mer glaciaire|Marthasterias glacialis|étoile de mer|Grande étoile de mer à cinq bras couverts de rangées d’épines ; couleur variable, du brun verdâtre au rougeâtre.
+Ver plat rose|Prostheceraeus roseus|ver|Ver plat marin (polyclade) de teinte rosée, au corps mince et ovale qui glisse en ondulant.
 Serpule|Serpula vermicularis|ver|Ver tubicole à tube calcaire blanc et panache de branchies coloré, qui se rétracte brusquement dans son tube au moindre danger.
 Protule|Protula tubularia|ver|Grand ver tubicole à tube calcaire blanc et panache de filaments, qui se rétracte au moindre danger.
 Gorgone jaune|Eunicella cavolini|gorgone|Gorgone jaune à ramification éparse, sur les parois et tombants peu éclairés ; polypes clairs.
@@ -318,7 +318,7 @@ Crabe enragé|Eriphia verrucosa|crustacé|Crabe trapu aux fortes pinces et à ca
 Squille|Squilla mantis|crustacé|Crustacé aux pattes ravisseuses repliées comme celles d’une mante, qui vit dans des terriers sur fonds sableux ou vaseux.
 Crevette nettoyeuse|Lysmata seticaudata|crustacé|Crevette rouge à bande dorsale blanche et longues antennes blanches, cachée dans les failles et les grottes.
 Crevette bouquet commun|Palaemon serratus|crustacé|Crevette translucide à fines lignes sombres, très commune dans les roches et les herbiers peu profonds.
-Pagure (bernard-l’ermite)|Paguroidea|crustacé|Crustacé à abdomen mou, protégé dans une coquille vide de gastéropode qu’il change en grandissant ; souvent associé à une anémone.
+Pagure (bernard-l’ermite)|Dardanus calidus|crustacé|Pagure du genre Dardanus, à abdomen mou protégé dans une coquille vide de gastéropode qu’il change en grandissant ; souvent associé à des anémones.
 Porcelaine|Luria lurida|mollusque|Gastéropode à coquille lisse, brillante et ovale, que le manteau recouvre en partie ; actif la nuit sur fonds rocheux.
 Haminoé ovale|Haminoea sp.|mollusque|Petit gastéropode à coquille fine, fragile et ovale, en partie recouverte par le corps ; broute les algues sur fonds sableux et herbiers.`.split("\n").map(l=>{const [n,la,c,d]=l.split("|");return{n,l:la,c,d:d||GEN[la.split(" ")[0]]||"Nudibranche de Méditerranée."}});
 const flat=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
