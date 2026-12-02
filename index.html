@@ -47,6 +47,14 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .ph.on::after{content:"✓";position:absolute;top:5px;right:5px;background:var(--ac);color:var(--on);width:24px;height:24px;border-radius:50%;font-weight:800;line-height:24px;text-align:center}
 .back{background:none;border:0;color:var(--ac);font:600 15px Figtree,system-ui,sans-serif;padding:6px 0;cursor:pointer}
 .empty{grid-column:1/-1;padding:24px 4px}
+.cat{margin:0 0 4px}
+.ch{display:flex;align-items:center;gap:6px;margin:12px 0 8px}
+.ct{flex:1;display:flex;align-items:center;gap:8px;background:var(--sf);border:1.5px solid var(--bd);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit;cursor:pointer;text-align:left}
+.ct b{flex:1;font-size:16px}
+.ct small{color:var(--mu)}
+.ar{color:var(--ac);width:14px}
+.ce{background:none;border:1.5px solid var(--bd);border-radius:12px;color:var(--mu);width:44px;height:44px;font-size:18px;cursor:pointer}
+.ct:focus-visible,.ce:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 #ld{position:fixed;inset:0;background:rgba(5,20,25,.78);z-index:40;display:none;align-items:center;justify-content:center;padding:24px}
 #ld.open{display:flex}
 #ld .box{background:var(--sf);color:var(--tx);border-radius:18px;padding:22px;width:100%;max-width:340px;text-align:center}
@@ -168,16 +176,30 @@ async function importFiles(files,spId){
   ld(0);toast(plural(n,"photo")+" ajoutée"+(n>1?"s":"")+(rest?", "+rest+" reclassée"+(rest>1?"s":"")+" depuis la sauvegarde":"")+(dup?", "+dup+" mise"+(dup>1?"s":"")+" à jour":"")+(bad?", "+bad+" non lue"+(bad>1?"s":""):""));render();syncAssets();
 }
 
-function match(s){if(!q)return true;const t=(s.name+" "+s.latin+" "+s.desc+" "+s.tags.join(" ")).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>t.includes(w))}
+function match(s){if(!q)return true;const t=(s.name+" "+s.latin+" "+s.desc+" "+s.tags.join(" ")+" "+(s.cat||"")).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>t.includes(w))}
 function card(s){const c=cover(s.id),n=cnt(s.id);return `<button class="card" data-act="sp" data-id="${s.id}">${c?`<img src="${c}" alt="">`:`<i class="ph0"></i>`}<span><b>${esc(s.name)}</b><small>${plural(n,"photo")}</small></span></button>`}
-function list(){const l=SP.filter(match).sort((a,b)=>a.name.localeCompare(b.name,"fr"));return l.map(card).join("")||`<p class="mu empty">${SP.length?"Aucune espèce ne correspond.":"Importez les photos de votre dernière plongée, puis créez un album par espèce."}</p>`}
+const CATP={poisson:"Poissons",nudibranche:"Nudibranches","crustacé":"Crustacés",mollusque:"Mollusques","céphalopode":"Céphalopodes",ver:"Vers","étoile de mer":"Étoiles de mer",oursin:"Oursins",holothurie:"Holothuries",gorgone:"Gorgones",corail:"Coraux","anémone":"Anémones","méduse":"Méduses",plante:"Plantes",reptile:"Reptiles","mammifère":"Mammifères"};
+const NOCAT="Sans catégorie";
+const cats=()=>[...new Set(SP.map(s=>s.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
+function folded(){try{return JSON.parse(localStorage.getItem("fold")||"{}")}catch(e){return{}}}
+function setFold(k,v){const f=folded();if(v)f[k]=1;else delete f[k];try{localStorage.setItem("fold",JSON.stringify(f))}catch(e){}}
+function foldBar(){return SP.length>1?`<div class="row" style="margin:0 0 4px"><button class="btn" data-act="foldall">Tout replier</button><button class="btn" data-act="unfoldall">Tout déplier</button></div>`:""}
+async function migCat(){for(const s of SP){if(s.cat!==undefined)continue;const m=MED.find(x=>flat(x.n)===flat(s.name)||(s.latin&&x.l&&flat(x.l)===flat(s.latin)));s.cat=m?(CATP[m.c]||""):"";await rq(st("sp","readwrite").put(s))}}
+function list(){
+  const l=SP.filter(match).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+  if(!l.length)return `<p class="mu empty">${SP.length?"Aucune espèce ne correspond.":"Importez les photos de votre dernière plongée, puis créez un album par espèce."}</p>`;
+  const g={};l.forEach(s=>{const k=s.cat||NOCAT;(g[k]=g[k]||[]).push(s)});
+  const keys=Object.keys(g).sort((a,b)=>a===NOCAT?1:b===NOCAT?-1:a.localeCompare(b,"fr")),f=folded();
+  return keys.map(k=>{const open=!!q||!f[k];return `<section class="cat"><div class="ch"><button class="ct" data-act="fold" data-id="${esc(k)}" aria-expanded="${open}"><span class="ar">${open?"▾":"▸"}</span><b>${esc(k)}</b><small>${g[k].length}</small></button>${k!==NOCAT?`<button class="ce" data-act="rencat" data-id="${esc(k)}" aria-label="Renommer la catégorie ${esc(k)}">✎</button>`:""}</div>${open?`<div class="grid sp">${g[k].map(card).join("")}</div>`:""}</section>`}).join("");
+}
+function listOld(){const l=SP.filter(match).sort((a,b)=>a.name.localeCompare(b.name,"fr"));return l.map(card).join("")||`<p class="mu empty">${SP.length?"Aucune espèce ne correspond.":"Importez les photos de votre dernière plongée, puis créez un album par espèce."}</p>`}
 function home(){
   const inb=PH.filter(p=>!p.sp).length;
   return `<h1>Carnet d’espèces</h1><p class="mu" style="margin:2px 0 0">${plural(SP.length,"espèce")}, ${plural(PH.length,"photo")}</p>
   <div class="row"><label class="btn pri" style="margin:0">Importer des photos<input type="file" accept="image/*" multiple hidden data-imp=""></label><button class="btn" data-act="newsp">Nouvelle espèce</button></div>
   ${inb?`<button class="inbox" data-act="inbox"><b>À classer</b><span>${plural(inb,"photo")} en attente</span></button>`:""}
   
-  ${tab==="sp"?`<input class="search" id="q" type="search" placeholder="Chercher un nom, un tag, une description" value="${esc(q)}"><div class="grid sp" id="list">${list()}</div>`:`<div>${siteList()}</div>`}
+  ${tab==="sp"?`<input class="search" id="q" type="search" placeholder="Chercher un nom, un tag, une description" value="${esc(q)}">${foldBar()}<div id="list">${list()}</div>`:`<div>${siteList()}</div>`}
   ${backupBlock()}`;
 }
 function album(){
@@ -188,6 +210,7 @@ function album(){
   if(inbox)h+=`<h2>À classer</h2><p class="mu" style="margin:4px 0 0">Touchez « Sélectionner », cochez les photos d’une même espèce, puis choisissez l’album.</p>`;
   else h+=`<label for="f1">Nom</label><input id="f1" data-k="s" data-id="${s.id}" data-f="name" value="${esc(s.name)}">
   <label for="f2">Nom latin</label><input id="f2" data-k="s" data-id="${s.id}" data-f="latin" value="${esc(s.latin)}">
+  <label for="f5">Catégorie</label><input id="f5" list="cats" data-k="s" data-id="${s.id}" data-f="cat" value="${esc(s.cat||"")}" placeholder="Ex. Nudibranches"><datalist id="cats">${cats().map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
   <label for="f3">Description</label><textarea id="f3" data-k="s" data-id="${s.id}" data-f="desc" placeholder="Comportement, habitat, signes distinctifs…">${esc(s.desc)}</textarea>
   <label for="f4">Tags (séparés par des virgules)</label><input id="f4" data-k="s" data-id="${s.id}" data-f="tags" value="${esc(s.tags.join(", "))}" placeholder="nudibranche, Méditerranée, rare">`;
   h+=`<div class="row">${inbox?"":`<label class="btn pri" style="margin:0">Ajouter des photos<input type="file" accept="image/*" multiple hidden data-imp="${s.id}"></label>`}<button class="btn" data-act="selmode">${selMode?"Annuler la sélection":"Sélectionner"}</button></div>
@@ -407,7 +430,7 @@ function render(){$("#app").innerHTML=view.t==="home"?home():view.t==="site"?sit
 
 function md(h){const m=$("#md");m.innerHTML=h;m.classList.add("open")}
 function closeMd(){$("#md").classList.remove("open");$("#md").innerHTML="";pending=false;render()}
-function newSpModal(){md(`<div class="sheet" role="dialog" aria-label="Nouvelle espèce"><h2>Nouvelle espèce</h2><p class="mu" style="margin:4px 0 0;font-size:14px">Tapez un nom pour obtenir des suggestions de Méditerranée. Tout reste modifiable.</p><label for="n1">Nom</label><input id="n1" autocomplete="off" placeholder="Ex. Mérou brun, nudibranche, poulpe…"><div id="sg"></div><label for="n2">Nom latin</label><input id="n2"><label for="n3">Description</label><textarea id="n3"></textarea><label for="n4">Tags (séparés par des virgules)</label><input id="n4"><div class="row"><button class="btn pri" data-act="mksp">Créer l’album</button><button class="btn" data-act="close">Annuler</button></div></div>`);setTimeout(()=>$("#n1").focus(),50)}
+function newSpModal(){md(`<div class="sheet" role="dialog" aria-label="Nouvelle espèce"><h2>Nouvelle espèce</h2><p class="mu" style="margin:4px 0 0;font-size:14px">Tapez un nom pour obtenir des suggestions de Méditerranée. Tout reste modifiable.</p><label for="n1">Nom</label><input id="n1" autocomplete="off" placeholder="Ex. Mérou brun, nudibranche, poulpe…"><div id="sg"></div><label for="n2">Nom latin</label><input id="n2"><label for="n5">Catégorie</label><input id="n5" list="cats2" placeholder="Ex. Poissons"><datalist id="cats2">${cats().map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label for="n3">Description</label><textarea id="n3"></textarea><label for="n4">Tags (séparés par des virgules)</label><input id="n4"><div class="row"><button class="btn pri" data-act="mksp">Créer l’album</button><button class="btn" data-act="close">Annuler</button></div></div>`);setTimeout(()=>$("#n1").focus(),50)}
 async function openPhoto(id){
   const p=PH.find(x=>x.id===id);if(!p)return;
   const a=`data-k="p" data-id="${id}"`;
@@ -436,7 +459,7 @@ document.addEventListener("click",async e=>{
   else if(a==="newsp"){pending=false;newSpModal()}
   else if(a==="mksp"){
     const name=$("#n1").value.trim();if(!name){$("#n1").focus();return}
-    const s={id:uid(),name,latin:$("#n2").value.trim(),desc:$("#n3").value.trim(),tags:$("#n4").value.split(",").map(x=>x.trim()).filter(Boolean)};
+    const s={id:uid(),name,latin:$("#n2").value.trim(),cat:$("#n5").value.trim(),desc:$("#n3").value.trim(),tags:$("#n4").value.split(",").map(x=>x.trim()).filter(Boolean)};
     await put("sp",s);SP.push(s);
     if(pending&&sel.size){await moveSel(s.id)}
     pending=false;$("#md").classList.remove("open");$("#md").innerHTML="";
@@ -449,10 +472,15 @@ document.addEventListener("click",async e=>{
   else if(a==="delsel"){if(!sel.size){toast("Aucune photo sélectionnée");return}if(twoStep(t,"sel")){await removePhotos([...sel]);sel.clear();selMode=false;render()}}
   else if(a==="delsp"){if(twoStep(t,"sp"+id)){for(const p of PH.filter(x=>x.sp===id)){p.sp=null;await put("ph",p)}await del("sp",id);SP=SP.filter(s=>s.id!==id);toast("Album supprimé, photos à reclasser");location.hash=""}}
   else if(a==="delph"){if(twoStep(t,"ph"+id)){await removePhotos([id]);closeMd()}}
+  else if(a==="fold"){const f=folded();setFold(id,!f[id]);$("#list").innerHTML=list()}
+  else if(a==="foldall"){[...new Set(SP.map(s=>s.cat||NOCAT))].forEach(k=>setFold(k,true));$("#list").innerHTML=list()}
+  else if(a==="unfoldall"){try{localStorage.removeItem("fold")}catch(e){}$("#list").innerHTML=list()}
+  else if(a==="rencat"){md(`<div class="sheet" role="dialog" aria-label="Renommer la catégorie"><h2>Renommer la catégorie</h2><label for="rc1">Nom</label><input id="rc1" value="${esc(id)}"><p class="mu" style="font-size:14px">Laissez vide pour retirer la catégorie : ses espèces iront dans « Sans catégorie ».</p><div class="row"><button class="btn pri" data-act="dorencat" data-id="${esc(id)}">Renommer</button><button class="btn" data-act="close">Annuler</button></div></div>`)}
+  else if(a==="dorencat"){const nv=$("#rc1").value.trim();for(const s of SP){if(s.cat===id){s.cat=nv;await put("sp",s)}}const f=folded();if(f[id]){setFold(id,false);if(nv)setFold(nv,true)}closeMd()}
   else if(a==="vclose")closeV();
   else if(a==="vdel"){if(twoStep(t,"v"+id)){await removePhotos([id]);curList=curList.filter(x=>x!==id);if(!curList.length){closeV();return}vi=Math.min(vi,curList.length-1);showV()}}
   else if(a==="close")closeMd();
-  else if(a==="pick"){const m=MED[+id];$("#n1").value=m.n;$("#n2").value=m.l;$("#n3").value=m.d;$("#n4").value=m.c+", Méditerranée";$("#sg").innerHTML=""}
+  else if(a==="pick"){const m=MED[+id];$("#n1").value=m.n;$("#n2").value=m.l;$("#n3").value=m.d;$("#n4").value=m.c+", Méditerranée";$("#n5").value=CATP[m.c]||"";$("#sg").innerHTML=""}
   else if(a==="tab"){tab=id;render()}
   else if(a==="site")location.hash="site-"+id;
   else if(a==="backup")doBackup();
@@ -473,7 +501,7 @@ function route(){const h=location.hash.slice(1);view=h==="inbox"?{t:"inbox"}:h.s
 window.addEventListener("hashchange",route);
 (async()=>{
   try{
-    db=await openDB();SP=await getAll("sp");PH=await getAll("ph");
+    db=await openDB();SP=await getAll("sp");PH=await getAll("ph");await migCat();
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});initIcon();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
     route();
   }catch(err){$("#app").innerHTML="<h1>Stockage indisponible</h1><p class='mu'>Ce navigateur bloque le stockage local. Ouvrez la page dans Safari ou Chrome, hors navigation privée.</p>"}
